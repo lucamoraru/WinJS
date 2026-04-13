@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8">
+<title>WinJS Emulator</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/winjs@4.4.3/css/ui-light.min.css">
+<script src="https://cdn.jsdelivr.net/npm/winjs@4.4.3/js/base.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/winjs@4.4.3/js/ui.min.js"></script>
+<style>
+body{margin:0;font-family:Segoe UI}
+#root{display:grid;grid-template-rows:48px 1fr 120px;height:100vh}
+#titlebar{background:#0078d7;color:#fff;display:flex;align-items:center;padding:0 12px}
+#workspace{display:grid;grid-template-columns:220px 1fr;height:100%}
+#sidebar{background:#1b1b1b;color:#fff;padding:10px}
+#main{padding:10px}
+#console{border-top:1px solid #ccc;padding:10px}
+.win-listview{height:100%}
+.appbtn{margin:5px 0;width:100%}
+input{width:100%;padding:6px}
+</style>
+</head>
+<body>
+<div id="root">
+<div id="titlebar">WinJS Emulator</div>
+<div id="workspace">
+<div id="sidebar">
+<button class="appbtn" id="btn1">Launch App</button>
+<button class="appbtn" id="btn2">System Info</button>
+<button class="appbtn" id="btn3">Clear Log</button>
+</div>
+<div id="main">
+<div id="listView"></div>
+</div>
+</div>
+<div id="console">
+<input id="cmd" type="text">
+</div>
+</div>
+
+<script>
+(function(){
+var log = new WinJS.Binding.List([]);
+
+function add(t){
+log.push({text:t});
+}
+
+WinJS.UI.processAll().then(function(){
+var lv = document.getElementById("listView").winControl = new WinJS.UI.ListView(document.getElementById("listView"),{
+itemDataSource: log.dataSource,
+itemTemplate: function(d){
+var el = document.createElement("div");
+el.textContent = d.data.text;
+return el;
+}
+});
+
+document.getElementById("btn1").onclick=function(){
+add("App launched: Demo Window");
+add("Loading modules...");
+add("Ready");
+};
+
+document.getElementById("btn2").onclick=function(){
+add("CPU: Virtual WinJS CPU");
+add("RAM: 2GB emulated");
+add("OS: WinJS Emulator 1.0");
+};
+
+document.getElementById("btn3").onclick=function(){
+log.splice(0, log.length);
+};
+
+document.getElementById("cmd").addEventListener("keydown",function(e){
+if(e.key==="Enter"){
+add("> "+this.value);
+if(this.value==="help"){
+add("Commands: help, clear, echo");
+}
+if(this.value==="clear"){
+log.splice(0, log.length);
+}
+if(this.value.startsWith("echo ")){
+add(this.value.slice(5));
+}
+this.value="";
+}
+});
+
+add("System boot complete");
+add("WinJS Emulator ready");
+});
+})();
+</script>
+
+</body>
+</html>
